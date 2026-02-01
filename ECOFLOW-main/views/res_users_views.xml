@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Add EcoFlow Roles tab to User form - always visible for admins, no debug mode needed -->
+    <record id="view_users_form_ecoflow_roles" model="ir.ui.view">
+        <field name="name">res.users.form.ecoflow.roles</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="priority">8</field>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="EcoFlow Roles" name="ecoflow_roles" groups="base.group_system">
+                    <group string="EcoFlow Access">
+                        <group>
+                            <field name="ecoflow_admin" string="Admin"/>
+                            <field name="ecoflow_engineering" string="Engineering"/>
+                        </group>
+                        <group>
+                            <field name="ecoflow_approver" string="Approver"/>
+                            <field name="ecoflow_operations" string="Operations"/>
+                        </group>
+                    </group>
+                    <div class="text-muted mt-2">
+                        Admin: full access + user management. Engineering: create Products, BOMs, ECOs; submit for approval.
+                        Approver: approve / reject / apply ECOs; read-only Products &amp; BOMs. Operations: read-only.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- ECO Tree View -->
+    <record id="view_ecoflow_eco_tree" model="ir.ui.view">
+        <field name="name">ecoflow.eco.tree</field>
+        <field name="model">ecoflow.eco</field>
+        <field name="arch" type="xml">
+            <tree string="Engineering Change Orders" 
+                  decoration-info="stage=='new' and not is_rejected" 
+                  decoration-warning="stage=='approval'" 
+                  decoration-success="stage=='done'"
+                  decoration-muted="applied==True"
+                  decoration-danger="is_rejected==True"
+                  decoration-bf="stage=='approval'">
+                <field name="name" decoration-bf="1"/>
+                <field name="eco_type" widget="badge" 
+                       decoration-info="eco_type=='product'" 
+                       decoration-primary="eco_type=='bom'"/>
+                <field name="product_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="effective_date" widget="remaining_days" invisible="stage == 'done'"/>
+                <field name="stage" widget="badge" 
+                       decoration-info="stage=='new' and not is_rejected" 
+                       decoration-warning="stage=='approval'" 
+                       decoration-success="stage=='done'"
+                       decoration-danger="is_rejected==True"/>
+                <field name="is_rejected" widget="boolean" string="Rejected?"/>
+                <field name="applied" widget="boolean" string="Done?"/>
+                <field name="date_created" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ECO Kanban View -->
+    <record id="view_ecoflow_eco_kanban" model="ir.ui.view">
+        <field name="name">ecoflow.eco.kanban</field>
+        <field name="model">ecoflow.eco</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="eco_type"/>
+                <field name="product_id"/>
+                <field name="bom_id"/>
+                <field name="stage"/>
+                <field name="applied"/>
+                <field name="is_rejected"/>
+                <field name="rejection_reason"/>
+                <field name="user_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click" t-attf-class="oe_kanban_global_click #{record.is_rejected.raw_value ? 'oe_kanban_color_1' : ''}">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_title">
+                                    <strong><field name="name"/></strong>
+                                    <t t-if="record.is_rejected.raw_value">
+                                        <span class="badge badge-danger" style="margin-left: 5px;">Rejected</span>
+                                    </t>
+                                </div>
+                                <div>
+                                    <t t-if="record.eco_type.raw_value == 'product'">
+                                        Product: <field name="product_id"/>
+                                    </t>
+                                    <t t-if="record.eco_type.raw_value == 'bom'">
+                                        BOM: <field name="bom_id"/>
+                                    </t>
+                                </div>
+                                <div>
+                                    <t t-if="record.applied.raw_value">
+                                        <span class="badge badge-success">Applied</span>
+                                    </t>
+                                    <t t-if="record.is_rejected.raw_value and record.rejection_reason.raw_value">
+                                        <div style="margin-top: 5px; padding: 5px; background-color: #f8d7da; border-left: 3px solid #dc3545; border-radius: 3px;">
+                                            <small><strong>Rejection Reason:</strong><br/><t t-esc="record.rejection_reason.raw_value"/></small>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="user_id" widget="many2one_avatar_user"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ECO Form View -->
+    <record id="view_ecoflow_eco_form" model="ir.ui.view">
+        <field name="name">ecoflow.eco.form</field>
+        <field name="model">ecoflow.eco</field>
+        <field name="arch" type="xml">
+            <form string="Engineering Change Order">
+                <header>
+                    <button name="action_submit_for_approval" string="Submit for Approval" type="object"
+                            class="oe_highlight"
+                            groups="ecoflow.group_ecoflow_engineering"
+                            invisible="stage != 'new'"/>
+                    <button name="action_approve_and_apply" string="Approve &amp; Apply" type="object"
+                            class="oe_highlight"
+                            groups="ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_admin"
+                            invisible="stage != 'approval'"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            groups="ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_admin"
+                            invisible="stage != 'approval'"/>
+                    <button name="action_reset_to_new" string="Reset to New" type="object"
+                            groups="ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_admin"
+                            invisible="stage != 'approval' or applied"/>
+                    <field name="stage" widget="statusbar" statusbar_visible="new,approval,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="eco_type" readonly="stage != 'new'"/>
+                            <field name="product_id" 
+                                   invisible="eco_type != 'product'" 
+                                   readonly="stage != 'new'"/>
+                            <field name="bom_id" 
+                                   invisible="eco_type != 'bom'" 
+                                   readonly="stage != 'new'"/>
+                            <field name="user_id" readonly="stage != 'new'"/>
+                        </group>
+                        <group>
+                            <field name="applied" readonly="1"/>
+                            <field name="is_rejected" readonly="1"/>
+                            <field name="effective_date" readonly="stage != 'new'"/>
+                            <field name="date_created" readonly="1"/>
+                            <field name="date_applied" readonly="1" invisible="not applied"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Proposed Changes">
+                            <group>
+                                <field name="reason" 
+                                       placeholder="Enter reason for this change..." 
+                                       readonly="stage != 'new'"/>
+                            </group>
+                            <separator string="Enter Your Proposed Changes Below"/>
+                            <div class="alert alert-info">
+                                <strong>For Product Changes, enter JSON like this:</strong><br/>
+                                {"sale_price": 120.0, "cost_price": 60.0}<br/><br/>
+                                <strong>For BOM Changes, enter JSON like this:</strong><br/>
+                                {"operations": [{"name": "Assembly", "duration": 45.0, "sequence": 10}]}
+                            </div>
+                            <field name="proposed_data" 
+                                   placeholder="Type or paste your JSON here..."
+                                   readonly="stage != 'new'"
+                                   nolabel="1"/>
+                        </page>
+                        <page string="Additional Notes">
+                            <field name="description" 
+                                   placeholder="Add any additional notes or description here..."
+                                   readonly="stage != 'new'"/>
+                        </page>
+                        
+                        <page string="Rejection Reason" invisible="stage != 'approval' or is_rejected">
+                            <div class="alert alert-warning">
+                                <strong>⚠️ Rejection Reason</strong><br/>
+                                If you plan to reject this ECO, please provide a clear reason below so the engineer can understand what needs to be changed.
+                            </div>
+                            <field name="rejection_reason" 
+                                   placeholder="Enter rejection reason here (e.g., 'Price increase is too high', 'Missing required documentation', etc.)"
+                                   groups="ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_admin"/>
+                        </page>
+                        <page string="Comparison">
+                            <div class="alert alert-info">
+                                <strong>📊 Real-Time Before vs After Comparison</strong><br/>
+                                Review the detailed changes below before approving this ECO. Changes are highlighted in green.
+                            </div>
+                            
+                            <group string="Product Information" invisible="eco_type != 'product' or not product_id">
+                                <field name="product_id" readonly="1"/>
+                            </group>
+                            
+                            <group string="BOM Information" invisible="eco_type != 'bom' or not bom_id">
+                                <field name="bom_id" readonly="1"/>
+                            </group>
+                            
+                            <separator string="Side-by-Side Comparison" invisible="not comparison_data_html"/>
+                            <field name="comparison_data_html" widget="html" readonly="1" nolabel="1" invisible="not comparison_data_html"/>
+                            
+                            <group string="Current Values" invisible="eco_type != 'product' or not product_id">
+                                <field name="current_product_name" readonly="1"/>
+                                <field name="current_product_sale_price" readonly="1"/>
+                                <field name="current_product_cost_price" readonly="1"/>
+                                <field name="current_product_version" readonly="1"/>
+                            </group>
+                            
+                            <group string="Proposed Values" invisible="eco_type != 'product' or not product_id">
+                                <field name="proposed_product_name" readonly="1"/>
+                                <field name="proposed_product_sale_price" readonly="1"/>
+                                <field name="proposed_product_cost_price" readonly="1"/>
+                            </group>
+                            
+                            <group string="Current BOM Details" invisible="eco_type != 'bom' or not bom_id">
+                                <field name="current_bom_lines_count" readonly="1"/>
+                                <field name="current_bom_operations_count" readonly="1"/>
+                            </group>
+                            
+                            <group string="Proposed BOM Details" invisible="eco_type != 'bom' or not bom_id">
+                                <field name="proposed_bom_lines_count" readonly="1"/>
+                                <field name="proposed_bom_operations_count" readonly="1"/>
+                            </group>
+                            
+                            <div class="alert alert-warning" invisible="applied">
+                                <i class="fa fa-exclamation-triangle"/> <strong>Note:</strong> After approval, a new version will be created and the current version will be archived.
+                            </div>
+                            <div class="alert alert-success" invisible="not applied">
+                                <i class="fa fa-check-circle"/> <strong>Success!</strong> This ECO has been applied. Check the product/BOM list to see the new version.
+                            </div>
+                        </page>
+                        
+                        <page string="Rejection Details" invisible="not is_rejected">
+                            <div class="alert alert-danger">
+                                <i class="fa fa-times-circle"/> <strong>This ECO has been rejected</strong>
+                            </div>
+                            <group string="Rejection Information">
+                                <field name="rejection_reason" readonly="1" nolabel="1"/>
+                            </group>
+                            <div class="alert alert-info">
+                                <strong>Next Steps:</strong><br/>
+                                1. Review the rejection reason above<br/>
+                                2. Make necessary changes to the proposed data<br/>
+                                3. Resubmit for approval
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_ids" options="{'no_open': True, 'no_create': True}"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ECO Search View -->
+    <record id="view_ecoflow_eco_search" model="ir.ui.view">
+        <field name="name">ecoflow.eco.search</field>
+        <field name="model">ecoflow.eco</field>
+        <field name="arch" type="xml">
+            <search string="Engineering Change Orders">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="bom_id"/>
+                <field name="user_id"/>
+                <filter string="New" name="new" domain="[('stage', '=', 'new')]"/>
+                <filter string="Pending Approval" name="approval" domain="[('stage', '=', 'approval')]"/>
+                <filter string="Done" name="done" domain="[('stage', '=', 'done')]"/>
+                <filter string="Rejected" name="rejected" domain="[('is_rejected', '=', True)]"/>
+                <separator/>
+                <filter string="Applied" name="applied" domain="[('applied', '=', True)]"/>
+                <filter string="Not Applied" name="not_applied" domain="[('applied', '=', False)]"/>
+                <separator/>
+                <filter string="Product ECO" name="product_eco" domain="[('eco_type', '=', 'product')]"/>
+                <filter string="BOM ECO" name="bom_eco" domain="[('eco_type', '=', 'bom')]"/>
+                <separator/>
+                <filter string="My ECOs" name="my_ecos" domain="[('user_id', '=', uid)]"/>
+                <filter string="Rejected ECOs" name="rejected_ecos" domain="[('is_rejected', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage'}"/>
+                    <filter string="ECO Type" name="group_type" context="{'group_by': 'eco_type'}"/>
+                    <filter string="Responsible" name="group_user" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ECO Action -->
+    <record id="action_ecoflow_eco" model="ir.actions.act_window">
+        <field name="name">Engineering Change Orders</field>
+        <field name="res_model">ecoflow.eco</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_new': 1, 'search_default_approval': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Engineering Change Order
+            </p>
+            <p>
+                ECOs allow you to propose and track changes to products and BOMs through a controlled approval process.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Items -->
+    <menuitem id="menu_ecoflow_eco" name="ECO" parent="menu_ecoflow_root" sequence="20"
+              groups="ecoflow.group_ecoflow_engineering,ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_operations,ecoflow.group_ecoflow_admin"/>
+    <menuitem id="menu_ecoflow_eco_orders" name="Engineering Change Orders" parent="menu_ecoflow_eco" 
+              action="action_ecoflow_eco" sequence="10"
+              groups="ecoflow.group_ecoflow_engineering,ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_operations,ecoflow.group_ecoflow_admin"/>
+
+</odoo>

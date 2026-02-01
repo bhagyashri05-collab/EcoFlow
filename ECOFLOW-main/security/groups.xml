@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_ecoflow" model="ir.module.category">
+        <field name="name">EcoFlow</field>
+        <field name="sequence">1</field>
+        <field name="visible">True</field>
+    </record>
+
+    <record id="group_ecoflow_engineering" model="res.groups">
+        <field name="name">Engineering</field>
+        <field name="category_id" ref="module_category_ecoflow"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can create Products, BOMs, and ECOs. Can submit ECOs for approval.</field>
+    </record>
+
+    <record id="group_ecoflow_approver" model="res.groups">
+        <field name="name">Approver</field>
+        <field name="category_id" ref="module_category_ecoflow"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can approve, reject, and apply ECOs. Read-only access to Products and BOMs.</field>
+    </record>
+
+    <record id="group_ecoflow_operations" model="res.groups">
+        <field name="name">Operations</field>
+        <field name="category_id" ref="module_category_ecoflow"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Read-only access to Products, BOMs, and ECOs.</field>
+    </record>
+
+    <record id="group_ecoflow_admin" model="res.groups">
+        <field name="name">Admin</field>
+        <field name="category_id" ref="module_category_ecoflow"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('base.group_system'))]"/>
+        <field name="comment">Full access to all EcoFlow features. Can configure stages, approval rules, and manage master data settings.</field>
+    </record>
+</odoo>

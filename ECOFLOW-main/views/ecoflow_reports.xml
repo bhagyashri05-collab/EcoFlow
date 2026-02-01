@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- ECO History Report -->
+    <record id="view_eco_report_tree" model="ir.ui.view">
+        <field name="name">eco.report.tree</field>
+        <field name="model">ecoflow.eco</field>
+        <field name="arch" type="xml">
+            <tree string="ECO History Report" 
+                  decoration-success="applied==True" 
+                  decoration-warning="stage=='approval'"
+                  decoration-info="stage=='new'"
+                  create="false" 
+                  edit="false">
+                <field name="name"/>
+                <field name="eco_type"/>
+                <field name="product_id"/>
+                <field name="bom_id"/>
+                <field name="user_id"/>
+                <field name="effective_date"/>
+                <field name="stage" widget="badge"/>
+                <field name="applied" widget="boolean"/>
+                <field name="date_created"/>
+                <field name="date_applied"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_eco_report_search" model="ir.ui.view">
+        <field name="name">eco.report.search</field>
+        <field name="model">ecoflow.eco</field>
+        <field name="arch" type="xml">
+            <search string="ECO Reports">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="bom_id"/>
+                <field name="user_id"/>
+                <filter string="Applied ECOs" name="applied" domain="[('applied', '=', True)]"/>
+                <filter string="Pending Approval" name="pending" domain="[('stage', '=', 'approval')]"/>
+                <filter string="New ECOs" name="new" domain="[('stage', '=', 'new')]"/>
+                <separator/>
+                <filter string="Product Changes" name="product_changes" domain="[('eco_type', '=', 'product')]"/>
+                <filter string="BOM Changes" name="bom_changes" domain="[('eco_type', '=', 'bom')]"/>
+                <separator/>
+                <filter string="This Month" name="this_month" 
+                        domain="[('date_created', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                <filter string="This Year" name="this_year" 
+                        domain="[('date_created', '&gt;=', (context_today()).strftime('%Y-01-01'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage'}"/>
+                    <filter string="ECO Type" name="group_type" context="{'group_by': 'eco_type'}"/>
+                    <filter string="Responsible User" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Applied Status" name="group_applied" context="{'group_by': 'applied'}"/>
+                    <filter string="Effective Date" name="group_effective" context="{'group_by': 'effective_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_eco_report" model="ir.actions.act_window">
+        <field name="name">ECO History Report</field>
+        <field name="res_model">ecoflow.eco</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_eco_report_tree"/>
+        <field name="search_view_id" ref="view_eco_report_search"/>
+        <field name="context">{'search_default_applied': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No ECO records found
+            </p>
+            <p>
+                This report shows all Engineering Change Orders with their status and history.
+            </p>
+        </field>
+    </record>
+
+    <!-- Product Version History Report -->
+    <record id="view_product_version_report_tree" model="ir.ui.view">
+        <field name="name">product.version.report.tree</field>
+        <field name="model">ecoflow.product</field>
+        <field name="arch" type="xml">
+            <tree string="Product Version History" 
+                  decoration-muted="status=='archived'" 
+                  decoration-success="status=='active'"
+                  create="false" 
+                  edit="false">
+                <field name="name"/>
+                <field name="version"/>
+                <field name="sale_price"/>
+                <field name="cost_price"/>
+                <field name="status" widget="badge"/>
+                <field name="create_date" string="Created On"/>
+                <field name="write_date" string="Last Modified"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_product_version_report_search" model="ir.ui.view">
+        <field name="name">product.version.report.search</field>
+        <field name="model">ecoflow.product</field>
+        <field name="arch" type="xml">
+            <search string="Product Version History">
+                <field name="name"/>
+                <field name="version"/>
+                <filter string="Active" name="active" domain="[('status', '=', 'active')]"/>
+                <filter string="Archived" name="archived" domain="[('status', '=', 'archived')]"/>
+                <filter string="Draft" name="draft" domain="[('status', '=', 'draft')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Product Name" name="group_name" context="{'group_by': 'name'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Version" name="group_version" context="{'group_by': 'version'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_product_version_report" model="ir.actions.act_window">
+        <field name="name">Product Version History</field>
+        <field name="res_model">ecoflow.product</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_product_version_report_tree"/>
+        <field name="search_view_id" ref="view_product_version_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No product versions found
+            </p>
+            <p>
+                This report shows all product versions including active and archived ones.
+            </p>
+        </field>
+    </record>
+
+    <!-- BOM Version History Report -->
+    <record id="view_bom_version_report_tree" model="ir.ui.view">
+        <field name="name">bom.version.report.tree</field>
+        <field name="model">ecoflow.bom</field>
+        <field name="arch" type="xml">
+            <tree string="BOM Version History" 
+                  decoration-muted="status=='archived'" 
+                  decoration-success="status=='active'"
+                  create="false" 
+                  edit="false">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="version"/>
+                <field name="status" widget="badge"/>
+                <field name="create_date" string="Created On"/>
+                <field name="write_date" string="Last Modified"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_bom_version_report_search" model="ir.ui.view">
+        <field name="name">bom.version.report.search</field>
+        <field name="model">ecoflow.bom</field>
+        <field name="arch" type="xml">
+            <search string="BOM Version History">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="version"/>
+                <filter string="Active" name="active" domain="[('status', '=', 'active')]"/>
+                <filter string="Archived" name="archived" domain="[('status', '=', 'archived')]"/>
+                <filter string="Draft" name="draft" domain="[('status', '=', 'draft')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Product" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Version" name="group_version" context="{'group_by': 'version'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bom_version_report" model="ir.actions.act_window">
+        <field name="name">BOM Version History</field>
+        <field name="res_model">ecoflow.bom</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_bom_version_report_tree"/>
+        <field name="search_view_id" ref="view_bom_version_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No BOM versions found
+            </p>
+            <p>
+                This report shows all BOM versions including active and archived ones.
+            </p>
+        </field>
+    </record>
+
+    <!-- Reports Menu -->
+    <menuitem id="menu_ecoflow_reports" name="Reports" parent="menu_ecoflow_root" sequence="30"
+              groups="ecoflow.group_ecoflow_engineering,ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_operations,ecoflow.group_ecoflow_admin"/>
+    
+    <menuitem id="menu_eco_history_report"
+              name="ECO History" 
+              parent="menu_ecoflow_reports" 
+              action="action_eco_report" 
+              sequence="10"
+              groups="ecoflow.group_ecoflow_engineering,ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_operations,ecoflow.group_ecoflow_admin"/>
+    
+    <menuitem id="menu_product_version_report"
+              name="Product Version History" 
+              parent="menu_ecoflow_reports" 
+              action="action_product_version_report" 
+              sequence="20"
+              groups="ecoflow.group_ecoflow_engineering,ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_operations,ecoflow.group_ecoflow_admin"/>
+    
+    <menuitem id="menu_bom_version_report"
+              name="BOM Version History" 
+              parent="menu_ecoflow_reports" 
+              action="action_bom_version_report" 
+              sequence="30"
+              groups="ecoflow.group_ecoflow_engineering,ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_operations,ecoflow.group_ecoflow_admin"/>
+
+</odoo>

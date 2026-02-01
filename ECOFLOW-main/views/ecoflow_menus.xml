@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Additional Menu Structure -->
+    
+    <!-- Configuration Menu: Admin-only for Access Rights; Engineering/Approver/Operations see config -->
+    <menuitem id="menu_ecoflow_config" name="Configuration" parent="menu_ecoflow_root" sequence="100"
+              groups="ecoflow.group_ecoflow_engineering,ecoflow.group_ecoflow_approver,ecoflow.group_ecoflow_operations,ecoflow.group_ecoflow_admin"/>
+    
+    <!-- Access Rights: manage users and assign EcoFlow roles (Engineering, Approver, Admin, Operations) -->
+    <menuitem id="menu_ecoflow_access_rights" name="Access Rights" parent="menu_ecoflow_config" sequence="10"
+              action="base.action_res_users"
+              groups="ecoflow.group_ecoflow_admin"/>
+    
+    <!-- Email Configuration: Configure SMTP server for email notifications -->
+    <menuitem id="menu_ecoflow_email_config" name="Email Configuration" parent="menu_ecoflow_config" sequence="20"
+              action="base.action_ir_mail_server_list"
+              groups="ecoflow.group_ecoflow_admin"/>
+
+</odoo>
